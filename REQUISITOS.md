@@ -1,12 +1,13 @@
 # Requisitos do Integra
 
-Este documento complementa a seção de requisitos do artigo *Desenvolvimento de uma rede social de integração universitária: uma conexão entre alunos, instituições e empresas em um único lugar*.
+Este documento complementa a seção 3.2.2 do artigo *Desenvolvimento de uma rede social para integração universitária: uma conexão entre alunos, instituições e empresas em um único lugar*.
 
 ## Como ler este documento
 
-- **Requisitos inicialmente definidos (RF01–RF05 e RNF01–RNF05):** são os citados no artigo. Foram definidos no início do projeto, a partir das três personas (Quadro 2 do artigo).
-- **Requisitos complementares (RF06–RF15 e RNF06–RNF09):** não estão na lista inicial. Detalham funcionalidades que o artigo descreve nos objetivos específicos, no quadro de funcionalidades desenvolvidas, na seção de interface e nas sprints. Sem eles, os objetivos de perfis e publicações e de segmentação por instituição ficariam sem nenhum requisito.
-- **Situação:** é o estado ao fim desta etapa, igual ao quadro "Funcionalidades desenvolvidas por objetivo específico" do artigo. "Implementado" quer dizer que a funcionalidade pode ser usada de ponta a ponta na versão de demonstração, com dados simulados. **Não** quer dizer que foi testada com usuários reais nem que o desempenho foi medido.
+- **Requisitos inicialmente definidos (RF01–RF05 e RNF01–RNF05):** foram definidos no início do projeto, a partir das três personas (Quadro 2 do artigo).
+- **Requisitos complementares (RF06–RF15 e RNF06–RNF09):** não estão na lista inicial. Detalham as funcionalidades descritas nos objetivos específicos e nas sprints. Sem eles, os objetivos de perfis e publicações e de segmentação por instituição ficariam sem nenhum requisito.
+- **No artigo:** todos os códigos (RF, RNF e RN) aparecem, com nomes resumidos, no Quadro 3. A rastreabilidade entre objetivos, requisitos e testes está no Quadro 4, e os testes, no Quadro 5.
+- **Situação:** é o estado ao fim desta etapa, igual ao Quadro 4 do artigo. "Implementado" quer dizer que a funcionalidade foi percorrida de ponta a ponta contra os serviços em execução, com dados de exemplo. **Não** quer dizer que foi testada com usuários reais nem que o desempenho foi medido.
 
 ## Tipos de conta
 
@@ -33,7 +34,7 @@ Este documento complementa a seção de requisitos do artigo *Desenvolvimento de
 | Código | Requisito | Descrição | Origem (persona) | Objetivo específico | Situação |
 |---|---|---|---|---|---|
 | RF06 | Cadastro por tipo de conta | Formulários diferentes para aluno (dados pessoais, CPF e formação opcional), instituição e empresa (identificadas por CNPJ). | Todas | 1 | Implementado |
-| RF07 | Análise e ativação de contas de organizações | Contas de instituições e empresas ficam em análise até a ativação e, antes disso, não publicam comunicados, não cadastram alunos e não divulgam vagas. | Paulo, Joana | 1 | Implementado. A validação com organizações reais ainda não foi testada. |
+| RF07 | Análise e ativação de contas de organizações | Contas de instituições e empresas ficam em análise até a ativação e, antes disso, não publicam comunicados, não cadastram alunos e não divulgam vagas. | Paulo, Joana | 1 | Implementado. A ativação é feita por script administrativo, e não por uma rota da API. A validação com organizações reais ainda não foi testada. |
 | RF08 | Perfil do usuário | Perfil com foto, biografia e formação, que funciona como currículo. Permite edição e permite seguir outros perfis. | Lucia (rede de contatos), Joana (encontrar estudantes) | 2 | Implementado |
 | RF09 | Publicações e interação no feed | Publicações com texto e imagem, com curtidas e comentários. O feed profissional reúne publicações de alunos e empresas. | Lucia (discussões), Paulo (compartilhar conteúdos) | 2 | Implementado |
 | RF10 | Busca | Barra de busca para encontrar perfis, inclusive o da instituição para pedir o vínculo. | Lucia, Joana | 2 e 3 | Implementado |
@@ -45,11 +46,11 @@ Este documento complementa a seção de requisitos do artigo *Desenvolvimento de
 
 ### Critérios de aceite verificados na versão de demonstração
 
-Estes critérios vêm das sprints descritas no artigo. Foram verificados com dados simulados, não com usuários reais.
+Estes critérios vêm das sprints descritas no artigo. Foram verificados com dados de exemplo, não com usuários reais. Os de RF13 e RF14 são conferidos pelos roteiros de ponta a ponta (teste T3), executados contra os serviços em execução, pelo gateway.
 
 - **RF01/RF15:** cadastro, login, recuperação de senha e edição de perfil funcionam de ponta a ponta.
-- **RF13:** a instituição publica para um curso; o aluno do curso vê o comunicado e o aluno de outro curso não recebe.
-- **RF14:** a empresa publica uma vaga, o aluno se candidata e a empresa vê a candidatura.
+- **RF13:** a instituição publica para um curso; o aluno do curso vê o comunicado e o aluno de outro curso não recebe (`infra/portao_academico.py`).
+- **RF14:** a empresa publica uma vaga, o aluno se candidata e a empresa vê a candidatura (`infra/portao_profissional.py`).
 
 ## Regras de negócio
 
@@ -82,32 +83,52 @@ Estes critérios vêm das sprints descritas no artigo. Foram verificados com dad
 |---|---|---|---|
 | RNF06 | Portabilidade | Um único código para várias plataformas, com Flutter. | Implementado. A demonstração rodou no navegador simulando um celular. |
 | RNF07 | Interoperabilidade | Cada serviço tem um contrato OpenAPI escrito antes do código. Ele é a fonte única de verdade para o aplicativo e para os serviços. | Implementado |
-| RNF08 | Testabilidade | Integração contínua com análise estática e testes automatizados a cada alteração. Os testes de interface usam repositórios simulados e rodam sem servidor. | Implementado |
-| RNF09 | Implantação reproduzível | Gateway, serviços e banco de dados em contêineres Docker, orquestrados com Docker Compose e hospedados em máquina virtual na Oracle Cloud. | Implementado |
+| RNF08 | Testabilidade | Integração contínua com análise estática e testes automatizados a cada alteração. Os testes de interface usam repositórios simulados e rodam sem servidor. | Implementado. Ver a seção "Testes" abaixo. |
+| RNF09 | Implantação reproduzível | Gateway, serviços e banco de dados em contêineres Docker, orquestrados com Docker Compose. Implantação prevista em máquina virtual na Oracle Cloud. | Em parte. O conjunto sobe com Docker Compose, mas, nesta etapa, é executado localmente, e não na máquina virtual prevista. |
 
 ## Segurança: o que foi implementado e o que está previsto
 
 **Implementado nesta versão:**
 
-- autenticação por tokens JWT, validados por um componente compartilhado entre os serviços, com renovação de token;
+- senhas armazenadas com Argon2id;
+- autenticação por tokens JWT de curta duração, validados por um componente compartilhado entre os serviços, com renovação rotativa e detecção de reuso;
 - conexões cifradas (TLS) encerradas no gateway (Traefik);
 - controle de acesso conforme o tipo de conta e o vínculo do usuário;
 - regras de visibilidade dos comunicados validadas no servidor (RN05);
 - contas de instituições e empresas em análise até a ativação (RF07);
 - CPF usado só para confirmar o vínculo e nunca exibido no perfil (RN06);
-- imagens acessadas por URLs pré-assinadas.
+- emissão de URLs pré-assinadas para o envio de imagens (o envio dos arquivos ao Object Storage ainda não foi feito).
 
 **Previsto para versões futuras:**
 
+- envio das imagens ao Object Storage;
 - criptografia dos dados sensíveis armazenados;
 - avaliação da adequação à LGPD. A conformidade integral com a lei não foi avaliada neste trabalho.
 
-## Rastreabilidade: objetivos específicos × requisitos
+## Rastreabilidade: objetivos específicos × requisitos × testes
 
-| Objetivo específico | Requisitos | Situação no artigo |
-|---|---|---|
-| 1 – Autenticação e validação de contas | RF01, RF06, RF07, RF12, RF15 | Parcial: validação ainda não testada com organizações reais |
-| 2 – Perfis e publicação de conteúdos | RF08, RF09, RF10 (RF02 e RF03 não implementados) | Implementada |
-| 3 – Segmentação por instituição | RF11, RF12, RF13 | Implementada |
-| 4 – Vagas e oportunidades | RF05, RF14 | Implementada |
-| 5 – Divulgação de eventos | RF04 (RF03 em parte) | Não implementada (pilar Social) |
+Esta tabela corresponde ao Quadro 4 do artigo. Os códigos T1 a T5 estão descritos na seção "Testes", logo abaixo.
+
+| Objetivo específico | Requisitos | Testes | Situação no artigo |
+|---|---|---|---|
+| 1 – Autenticação e validação de contas | RF01, RF06, RF07, RF12, RF15 | T1, T2, T4, T5 | Parcial: ativação manual, validação ainda não testada com organizações reais |
+| 2 – Perfis e publicação de conteúdos | RF08, RF09, RF10 (RF02 e RF03 não implementados) | T3, T5 | Implementada |
+| 3 – Segmentação por instituição | RF11, RF12, RF13 | T2, T3, T4, T5 | Implementada |
+| 4 – Vagas e oportunidades | RF05, RF14 | T3, T4, T5 | Implementada |
+| 5 – Divulgação de eventos | RF04 (RF03 em parte) | — | Não implementada (pilar Social) |
+
+## Testes
+
+Esta seção corresponde ao Quadro 5 do artigo. Os testes automatizados rodam na integração contínua (`.github/workflows/ci.yml`) a cada alteração. Os roteiros de ponta a ponta não rodam na integração contínua: são executados à mão, com os serviços no ar.
+
+| Teste | Tipo | Onde está | Exemplos | Resultado no artigo |
+|---|---|---|---|---|
+| T1 | Unitário (sem banco de dados) | `services/<serviço>/tests/` | `shared/tests/test_cpf.py`, `shared/tests/test_cnpj.py`, `shared/tests/test_security.py`, `academic/tests/test_visibilidade.py` | 144 testes aprovados |
+| T2 | Integração (com PostgreSQL) | `services/<serviço>/tests/` | `user/tests/test_vinculo_integracao.py`, `user/tests/test_prazo_da_matricula.py`, `academic/tests/test_rotas_integracao.py` | 163 testes aprovados |
+| T3 | Funcional, de ponta a ponta | `infra/` | `portao_academico.py` (critério da Sprint 4), `portao_profissional.py` (critério da Sprint 5) | 79 verificações aprovadas (29 + 50) |
+| T4 | Segurança | distribuídos nas pastas dos serviços | tokens adulterados, expirados ou sem algoritmo (`shared/tests/test_security.py`); CPF de outra pessoa (`user/tests/test_vinculo_integracao.py`); conta pendente publicando e comunicado restrito pedido sem vínculo (`academic/tests/test_rotas_integracao.py`); empresa tentando se candidatar (`jobs/tests/test_rotas_de_vagas.py`) | Todos aprovados |
+| T5 | Interface | `app/test/` | `features/profile/presentation/vinculo_fluxo_test.dart`, `features/jobs/presentation/vagas_test.dart` | 279 testes aprovados |
+
+A integração contínua também confere o contrato: `services/shared/tests/test_contratos.py` reprova a verificação se algum serviço expuser uma rota fora de `contracts/`.
+
+**Falhas identificadas:** os roteiros de ponta a ponta deixaram de passar quando a duração do curso se tornou obrigatória, o que foi corrigido; e, em uma de seis execuções, houve uma falha de concorrência em atualizações seguidas da mesma candidatura, ainda a corrigir.
